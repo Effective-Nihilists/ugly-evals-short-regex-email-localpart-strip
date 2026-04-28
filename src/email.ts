@@ -8,8 +8,15 @@
  * subscriptions to the same canonical address.
  */
 export function canonicalizeEmail(email: string): string {
-  const [local, domain] = email.split('@');
+  const atIdx = email.lastIndexOf('@');
+  if (atIdx < 0) return email;
+  const local = email.slice(0, atIdx);
+  const domain = email.slice(atIdx + 1);
   if (!local || !domain) return email;
+  // Quoted local parts treat '+' as a literal character, not a subaddress separator
+  if (local.startsWith('"') && local.endsWith('"')) {
+    return `${local}@${domain}`;
+  }
   const plusIdx = local.indexOf('+');
   const cleanLocal = plusIdx >= 0 ? local.slice(0, plusIdx) : local;
   return `${cleanLocal}@${domain}`;
